@@ -25,6 +25,16 @@ y abrir http://localhost:8765
 | `games/gemas` | **Cofre de Gemmes** | Puzzle de juntar 3 con gemas especiales (rayo, bomba, arco iris), objetivos y 3 estrellas por nivel. |
 | `games/oleadas` | **Nit de Plagues** | Roguelite de oleadas: WASD para moverse, armas automáticas, mejoras al subir de nivel, jefes y 10 minutos hasta el amanecer. Mejoras permanentes con pétalos. |
 
+## Contraseña
+
+Todas las páginas cargan `shared/gate.js` en el `<head>`, que tapa la web hasta escribir la contraseña
+(no distingue mayúsculas ni espacios). En el código solo hay un hash de la contraseña, no la contraseña.
+Una vez escrita, el navegador la recuerda. Es un candado de navegador, no una protección real:
+el repositorio es público y alguien con conocimientos podría saltárselo.
+
+Para cambiarla, calcula el hash nuevo con la función `cyrb53` de `gate.js` (semilla 2026, texto en
+minúsculas y sin espacios) y sustituye la constante `HASH`.
+
 ## Carta de bienvenida y sincronización
 
 - Al entrar en la portada aparece un sobre con una carta para My Darliing (una vez por visita).
