@@ -9,7 +9,7 @@
 const Sync = (() => {
   const $ = (s) => document.querySelector(s);
   const GAME_KEYS = ['jardin_save_v1', 'profundis_save_v1', 'gemas_save_v1', 'oleadas_save_v1'];
-  const KEYS = [...GAME_KEYS, 'cr_sound'];
+  const KEYS = [...GAME_KEYS, 'cr_sound', 'cr_pets', 'cr_room'];
   const ZIP = 'CR1.', RAW = 'CR0.';
 
   // Errors pensats per mostrar a la persona (la resta es tradueixen a un missatge general)

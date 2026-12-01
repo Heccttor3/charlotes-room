@@ -25,6 +25,13 @@ y abrir http://localhost:8765
 | `games/gemas` | **Cofre de Gemmes** | Puzzle de juntar 3 con gemas especiales (rayo, bomba, arco iris), objetivos y 3 estrellas por nivel. |
 | `games/oleadas` | **Nit de Plagues** | Roguelite de oleadas: WASD para moverse, armas automáticas, mejoras al subir de nivel, jefes y 10 minutos hasta el amanecer. Mejoras permanentes con pétalos. |
 
+## La habitación
+
+La escena de la portada es interactiva (`portal/portal.js`, sección «Habitació interactiva»):
+Magí (negro, collar rojo) y Oreo (blanco y negro, collar azul) duermen en la alfombra con su placa;
+al tocarlos se despiertan, maúllan y cuentan las moixaines. También responden el ordenador (cambia de
+juego y lo resalta), el cuadro del corazón (abre la carta), el flexo, la ventana, las llumetes y la planta.
+
 ## Contraseña
 
 Todas las páginas cargan `shared/gate.js` en el `<head>`, que tapa la web hasta escribir la contraseña

@@ -20,8 +20,34 @@ body { overflow-y: auto; }
 }
 .room-sub { margin: 14px 0 0; font-size: 24px; color: var(--muted); }
 
-.scene-frame { margin: 4px 4px 30px; background: #000; }
+.scene-frame { position: relative; margin: 4px 4px 12px; background: #000; }
 #room-scene { display: block; width: 100%; height: auto; aspect-ratio: 320 / 120; }
+.room-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.room-hint { margin: 0 0 26px; text-align: center; font-size: 19px; color: var(--muted); }
+.room-bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 6px 9px;
+  font-family: var(--px); font-size: 10px; white-space: nowrap;
+  color: #4a2348; background: #fff3e6;
+  box-shadow: 0 -3px 0 #ff77a8, 0 3px 0 #ff77a8, -3px 0 0 #ff77a8, 3px 0 0 #ff77a8;
+  animation: bubbleUp 1.8s ease-out forwards;
+}
+.room-bubble::after {
+  content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -3px;
+  border: 6px solid transparent; border-top-color: #ff77a8; border-bottom: 0;
+}
+@keyframes bubbleUp {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); }
+  15% { opacity: 1; transform: translate(-50%, -100%) scale(1.08); }
+  80% { opacity: 1; transform: translate(-50%, -130%); }
+  100% { opacity: 0; transform: translate(-50%, -150%); }
+}
+.card.pulse { animation: cardPulse 1.6s ease-out; }
+@keyframes cardPulse {
+  0%, 60% { box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line), 0 0 0 8px rgba(255, 205, 117, .55); }
+  100% { box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line); }
+}
 
 .games-title { text-align: center; font-size: 13px; margin-bottom: 22px; }
 

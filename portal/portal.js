@@ -4,6 +4,7 @@
    ========================================================= */
 (() => {
   const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
 
   const SPR = PX.atlas({
     cat: [
@@ -170,6 +171,33 @@
       'kwwwwwwwwwwwwwwk',
       'kwwwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkkkk',
+    ],
+    // Gats: B cos, D ombra/cua, W pit i potes, Q ulls, N nas, C collar, T placa
+    catSleep: [
+      '..B.B.............',
+      '.BBBBB............',
+      '.BQBQB...BBBBBB...',
+      '.BBNBBBBBBBBBBBBB.',
+      'BWWWWCTBBBDBBBBDBB',
+      'BWWWWBBBBBBBBBBBBB',
+      '.BWWBBBBBBBBBBBBB.',
+      '..DDDDDDDDDDDDDDB.',
+      '..WW........BBBB..',
+    ],
+    catSit: [
+      '.B........B..',
+      '.BB......BB..',
+      '.BBBBBBBBBB..',
+      'BBQQBBBBQQBB.',
+      'BBQkBBBBQkBB.',
+      'BBBBBNNBBBBB.',
+      '.BBWWWWWWBB..',
+      '..BBCCTCBB...',
+      '..BWWWWWWB...',
+      '.BBWWWWWWBB.D',
+      '.BBWWWWWWBBDD',
+      '.BBBWWWWBBBD.',
+      '.BWWB..BWWB..',
     ],
   });
 
@@ -345,6 +373,98 @@
 
   function rect(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 
+  /* ---------- Estat interactiu de l'habitació ---------- */
+  const room = Object.assign({ lamp: true, lights: 0 }, PX.store.get('cr_room', {}));
+  const LIGHT_MODES = ['multi', 'rosa', 'daurat', 'apagat'];
+  const pets = Object.assign({ magi: 0, oreo: 0 }, PX.store.get('cr_pets', {}));
+  const SCREENS = ['sunflower', 'nugget', 'gems', 'bugs'];
+  let nowT = 0, screenIdx = 0, screenManualUntil = 0;
+  let shooting = null, bird = null, bloomUntil = 0, nextNap = 25;
+  const sparks = [];
+
+  const CATS = [
+    {
+      id: 'magi', name: 'Magí', x: 70, y: 97, awake: 0,
+      over: { B: '#2e2840', D: '#4a4066', W: '#2e2840', N: '#ff77a8', C: '#e43b44', T: '#ffcd75' },
+      eyeOpen: '#ffcd75', plate: ['#ffcd75', '#b8741c'], meow: 720, lines: ['Miau!', 'Mrrr…', 'Miaaau!', 'Prrr ♥'],
+    },
+    {
+      id: 'oreo', name: 'Oreo', x: 112, y: 98, awake: 0,
+      over: { B: '#2e2840', D: '#4a4066', W: '#f4f4f4', N: '#ff9ec4', C: '#41a6f6', T: '#ffcd75' },
+      eyeOpen: '#a7f070', plate: ['#ffd1e6', '#d9578a'], meow: 900, lines: ['Miau!', 'Mreeu!', 'Prrr…', 'Miu ♥'],
+    },
+  ];
+
+  // Lletres de 3x5 píxels per a les plaques (la M en fa 5)
+  const GLYPHS = {
+    M: ['10001', '11011', '10101', '10001', '10001'],
+    A: ['010', '101', '111', '101', '101'],
+    G: ['011', '100', '101', '101', '011'],
+    I: ['111', '010', '010', '010', '111'],
+    O: ['010', '101', '101', '101', '010'],
+    R: ['110', '101', '110', '101', '101'],
+    E: ['111', '100', '110', '100', '111'],
+  };
+  function drawPlate(text, cx, y, bg, edge) {
+    const chars = [...text.toUpperCase()];
+    const glyph = (ch) => GLYPHS[ch === 'Í' ? 'I' : ch] || GLYPHS.O;
+    const tw = chars.reduce((a, ch) => a + glyph(ch)[0].length, 0) + chars.length - 1;
+    const w = tw + 4, x = Math.round(cx - w / 2);
+    rect(edge, x, y, w, 9);
+    rect(bg, x + 1, y + 1, w - 2, 7);
+    rect(edge, x + Math.floor(w / 2), y - 1, 1, 1);
+    let px = x + 2;
+    for (const ch of chars) {
+      const g = glyph(ch);
+      if (ch === 'Í') { rect('#4a2348', px + 2, y + 1, 1, 1); rect('#4a2348', px + 1, y + 2, 1, 1); }
+      for (let r = 0; r < 5; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === '1') rect('#4a2348', px + c, y + 3 + r, 1, 1);
+      px += g[0].length + 1;
+    }
+  }
+
+  function drawCats(t) {
+    for (const [k, cat] of CATS.entries()) {
+      const awake = cat.awake > t;
+      const cx = cat.x + 9, bottom = cat.y + 9;
+      if (awake) {
+        const spr = SPR.canvas('catSit', 1, { ...cat.over, Q: cat.eyeOpen });
+        const hop = cat.awake - t > 3.6 ? -1 : 0;
+        ctx.drawImage(spr, cx - 6, bottom - 13 + hop);
+      } else {
+        const breath = Math.floor(t / 1.4 + k * 0.7) % 2;
+        ctx.drawImage(SPR.canvas('catSleep', 1, { ...cat.over, Q: '#8f7fb0' }), cat.x, cat.y - breath);
+        for (let i = 0; i < 3; i++) {
+          const p = (t * 0.45 + i / 3 + k * 0.5) % 1;
+          const zx = cat.x + 5 + Math.round(p * 9), zy = cat.y - 4 - Math.round(p * 16);
+          ctx.globalAlpha = 1 - p;
+          rect('#f4f4f4', zx, zy, 3, 1); rect('#f4f4f4', zx + 1, zy + 1, 1, 1); rect('#f4f4f4', zx, zy + 2, 3, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
+      drawPlate(cat.name, cx, bottom + 2, cat.plate[0], cat.plate[1]);
+    }
+  }
+
+  function drawSparks(dt) {
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.life -= dt;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      ctx.globalAlpha = Math.min(1, s.life * 2);
+      if (s.heart) {
+        const x = Math.round(s.x), y = Math.round(s.y);
+        rect(s.col, x, y, 1, 1); rect(s.col, x + 2, y, 1, 1); rect(s.col, x, y + 1, 3, 1); rect(s.col, x + 1, y + 2, 1, 1);
+      } else rect(s.col, Math.round(s.x), Math.round(s.y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function burst(x, y, n, cols, heart) {
+    for (let i = 0; i < n; i++) {
+      sparks.push({ x, y, vx: (Math.random() - 0.5) * 30, vy: -12 - Math.random() * 22, life: 0.8 + Math.random() * 0.6, col: PX.pick(cols), heart });
+    }
+  }
+
   function drawWindow(t, phase) {
     const x0 = 24, y0 = 18, w = 64, h = 48;
     const sky = phase === 'day' ? ['#5fb4ff', '#b5e2ff'] : phase === 'dusk' ? ['#ff8a6a', '#ffd08a'] : ['#10163a', '#2a2f6a'];
@@ -368,6 +488,24 @@
       // colinas
       rect('#4ea84a', x0, y0 + 38, w, 10);
       rect('#3d8a3a', x0 + 10, y0 + 36, 22, 2);
+    }
+    // estel fugaç (de nit) o ocellet (de dia) quan es fa clic a la finestra
+    if (shooting && t - shooting < 1.1) {
+      const p = (t - shooting) / 1.1;
+      const sx = Math.round(x0 + w - 4 - p * (w - 8)), sy = Math.round(y0 + 4 + p * 22);
+      for (let k = 0; k < 6; k++) {
+        ctx.globalAlpha = 1 - k / 6;
+        rect(k ? '#fff3c4' : '#ffffff', sx + k, sy - Math.round(k * 0.45), 1, 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (bird && t - bird < 2.4) {
+      const p = (t - bird) / 2.4;
+      const bx = Math.round(x0 + 2 + p * (w - 8)), by = Math.round(y0 + 12 + Math.sin(p * 9) * 3);
+      const up = Math.floor(t * 8) % 2;
+      rect('#333c57', bx, by + (up ? 0 : 1), 2, 1);
+      rect('#333c57', bx + 2, by + 1, 1, 1);
+      rect('#333c57', bx + 3, by + (up ? 0 : 1), 2, 1);
     }
     // marco y cruz
     rect('#e8d5c4', x0 - 3, y0 - 3, w + 6, 3);
@@ -429,27 +567,44 @@
     rect('#d8cfc4', 160, 44, 40, 26);
     rect('#b5aca0', 160, 66, 40, 4);
     rect('#10121c', 164, 48, 32, 17);
-    const scr = Math.floor(t / 3) % 3;
-    if (scr === 0) {
+    if (t > screenManualUntil) screenIdx = Math.floor(t / 4) % SCREENS.length;
+    const scr = SCREENS[screenIdx];
+    if (scr === 'sunflower') {
       ctx.drawImage(SPR.canvas('sunflower'), 174, 49 + (Math.floor(t * 2) % 2));
-    } else if (scr === 1) {
+    } else if (scr === 'gems') {
       for (let i = 0; i < 3; i++) ctx.drawImage(SPR.canvas('gem', 1, { X: ['#e43b44', '#41a6f6', '#a7f070'][i], x: '#1a1c2c' }), 166 + i * 10, 52 + (Math.floor(t * 4 + i) % 3 === 0 ? -1 : 0));
-    } else {
+    } else if (scr === 'nugget') {
       ctx.drawImage(SPR.canvas('nugget'), 176, 53 + Math.round(Math.sin(t * 4) * 2));
+    } else {
+      ctx.drawImage(SPR.canvas('girl'), 174, 48 + (Math.floor(t * 4) % 2));
+      ctx.drawImage(SPR.canvas('snail'), 185 - Math.round((t * 6) % 18), 57);
     }
     rect('rgba(115,239,247,0.08)', 164, 48 + (Math.floor(t * 20) % 17), 32, 1);
     rect('#b5aca0', 174, 70, 12, 2);
-    // flexo
+    // flexo (s'encén i s'apaga)
     rect('#566c86', 214, 66, 6, 4); rect('#566c86', 216, 54, 2, 12); rect('#ff77a8', 210, 50, 12, 5);
-    rect('#ffcd75', 212, 55, 8, 1);
+    rect(room.lamp ? '#ffcd75' : '#4a3a5a', 212, 55, 8, 1);
+    if (room.lamp) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255,205,117,0.10)';
+      ctx.beginPath(); ctx.moveTo(211, 56); ctx.lineTo(221, 56); ctx.lineTo(232, 70); ctx.lineTo(200, 70); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
 
-    // planta grande en el suelo
+    // planta gran a terra (floreix quan hi fas clic)
     rect('#c26a3d', 296, 86, 16, 14); rect('#8a4a2a', 296, 86, 16, 2);
     ctx.fillStyle = '#38b764';
     [[300, 70, 4, 16], [306, 66, 4, 20], [292, 74, 6, 4], [308, 72, 7, 4], [298, 66, 5, 4], [304, 60, 5, 6]].forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h));
     rect('#a7f070', 305, 61, 2, 3); rect('#a7f070', 293, 75, 2, 1);
+    if (bloomUntil > t) {
+      [[304, 58], [298, 64], [309, 70], [292, 72]].forEach(([x, y], i) => {
+        const c = ['#ff77a8', '#ffcd75', '#ff9ec4', '#f4f4f4'][i];
+        rect(c, x, y, 3, 1); rect(c, x + 1, y - 1, 1, 3); rect('#ffcd75', x + 1, y, 1, 1);
+      });
+    }
 
-    // alfombra y gato
+    // catifa amb en Magí i l'Oreo
     ctx.fillStyle = '#c75b8a';
     for (let y = -8; y <= 8; y++) {
       const w = Math.round(46 * Math.sqrt(1 - (y * y) / 81));
@@ -457,39 +612,33 @@
     }
     ctx.fillStyle = '#ff9ec4';
     for (let y = -5; y <= 5; y += 5) { const w = Math.round(34 * Math.sqrt(1 - (y * y) / 49)); ctx.fillRect(110 - w, 106 + y, w * 2, 1); }
-    const breath = Math.floor(t / 1.4) % 2;
-    ctx.drawImage(SPR.canvas('cat'), 98, 96 - breath);
-    // zzz
-    for (let i = 0; i < 3; i++) {
-      const p = ((t * 0.5 + i / 3) % 1);
-      const zx = 104 + Math.round(p * 10), zy = 92 - Math.round(p * 18);
-      ctx.globalAlpha = 1 - p;
-      rect('#f4f4f4', zx, zy, 3, 1); rect('#f4f4f4', zx + 1, zy + 1, 1, 1); rect('#f4f4f4', zx, zy + 2, 3, 1);
-    }
-    ctx.globalAlpha = 1;
+    drawCats(t);
 
-    // noche: oscurecer y luces cálidas
+    // nit: enfosquir i llums càlides
     if (phase !== 'day') {
       ctx.fillStyle = phase === 'night' ? 'rgba(12,10,40,0.45)' : 'rgba(80,30,60,0.18)';
       ctx.fillRect(0, 0, W, H);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const lamp = ctx.createRadialGradient(216, 60, 2, 216, 60, 46);
-      lamp.addColorStop(0, 'rgba(255,205,117,0.35)'); lamp.addColorStop(1, 'rgba(255,205,117,0)');
-      ctx.fillStyle = lamp; ctx.fillRect(170, 14, 92, 92);
+      if (room.lamp) {
+        const lamp = ctx.createRadialGradient(216, 60, 2, 216, 60, 46);
+        lamp.addColorStop(0, 'rgba(255,205,117,0.35)'); lamp.addColorStop(1, 'rgba(255,205,117,0)');
+        ctx.fillStyle = lamp; ctx.fillRect(170, 14, 92, 92);
+      }
       const scrG = ctx.createRadialGradient(180, 56, 2, 180, 56, 30);
       scrG.addColorStop(0, 'rgba(115,239,247,0.18)'); scrG.addColorStop(1, 'rgba(115,239,247,0)');
       ctx.fillStyle = scrG; ctx.fillRect(150, 26, 60, 60);
       ctx.restore();
     }
 
-    // guirnalda de luces
+    // garlanda de llums (4 modes)
+    const mode = LIGHT_MODES[room.lights % LIGHT_MODES.length];
     for (let x = 0; x < W; x++) {
       const y = 5 + Math.round(Math.sin((x % 64) / 64 * Math.PI) * 4);
       rect('#2a1c30', x, y, 1, 1);
       if (x % 16 === 8) {
-        const cols = ['#ff77a8', '#ffcd75', '#73eff7', '#a7f070'];
-        const on = (Math.floor(t * 2) + x / 16) % 4 !== 0;
+        const cols = mode === 'rosa' ? ['#ff77a8', '#ff9ec4', '#ffb3d1', '#ff77a8'] : mode === 'daurat' ? ['#ffcd75', '#fff3c4', '#e8a33c', '#ffcd75'] : ['#ff77a8', '#ffcd75', '#73eff7', '#a7f070'];
+        const on = mode !== 'apagat' && (mode === 'multi' ? (Math.floor(t * 2) + x / 16) % 4 !== 0 : Math.sin(t * 2 + x / 16) > -0.6);
         const c = cols[(x / 16 | 0) % 4];
         rect(on ? c : '#3a2c52', x - 1, y + 1, 3, 3);
         if (on) {
@@ -503,10 +652,130 @@
     }
   }
 
+  /* ---------- Habitació interactiva ---------- */
+  const fx = $('#room-fx');
+  let letterApi = null;
+
+  function bubble(x, y, text) {
+    const b = document.createElement('div');
+    b.className = 'room-bubble';
+    b.textContent = text;
+    b.style.left = (x / W) * 100 + '%';
+    b.style.top = (y / H) * 100 + '%';
+    fx.appendChild(b);
+    b.addEventListener('animationend', () => b.remove());
+  }
+  const saveRoom = () => PX.store.set('cr_room', room);
+
+  function meow(cat) {
+    const f = cat.meow;
+    PX.sfx.tone(f, 0.12, 'triangle', 0.14, 0, 1.35);
+    PX.sfx.tone(f * 1.3, 0.32, 'triangle', 0.11, 0.1, 0.62);
+    for (let k = 0; k < 6; k++) PX.sfx.noise(0.07, 0.04, 0.45 + k * 0.1, 180);
+  }
+
+  function petCat(cat) {
+    cat.awake = nowT + 4;
+    pets[cat.id] = (pets[cat.id] || 0) + 1;
+    PX.store.set('cr_pets', pets);
+    meow(cat);
+    bubble(cat.x + 9, cat.y - 6, PX.pick(cat.lines));
+    burst(cat.x + 9, cat.y - 2, 7, ['#ff77a8', '#e43b44', '#ffb3d1'], true);
+  }
+
+  const REGIONS = [
+    ...CATS.map((cat) => ({
+      x: cat.x - 2, y: cat.y - 6, w: 22, h: 25,
+      tip: () => `<div class="tt-title">${cat.name}</div><div class="tt-line">Fes-li moixaines!</div><div class="tt-sub">Moixaines: ${pets[cat.id] || 0}</div>`,
+      act: () => petCat(cat),
+    })),
+    {
+      x: 158, y: 42, w: 44, h: 30,
+      tip: () => '<div class="tt-title">L\'ordinador</div><div class="tt-line">Canvia de joc a la pantalla</div>',
+      act: () => {
+        screenIdx = (screenIdx + 1) % SCREENS.length;
+        screenManualUntil = nowT + 10;
+        PX.sfx.seq([660, 990], 0.05, 'square', 0.1);
+        const card = $$('#games .card')[screenIdx];
+        if (card) {
+          card.classList.remove('pulse');
+          void card.offsetWidth;
+          card.classList.add('pulse');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      },
+    },
+    {
+      x: 108, y: 22, w: 34, h: 30,
+      tip: () => '<div class="tt-title">El quadre del cor</div><div class="tt-line">Torna a llegir la teva carta</div>',
+      act: () => { if (letterApi) letterApi.open(); },
+    },
+    {
+      x: 206, y: 48, w: 18, h: 24,
+      tip: () => `<div class="tt-title">El flexo</div><div class="tt-line">${room.lamp ? 'Apaga\'l' : 'Encén-lo'}</div>`,
+      act: () => { room.lamp = !room.lamp; saveRoom(); PX.sfx.tone(room.lamp ? 1200 : 500, 0.04, 'square', 0.1); },
+    },
+    {
+      x: 21, y: 15, w: 70, h: 56,
+      tip: () => `<div class="tt-title">La finestra</div><div class="tt-line">${dayPhase() === 'night' ? 'Demana un desig!' : 'Mira qui passa…'}</div>`,
+      act: () => {
+        if (dayPhase() === 'night') { shooting = nowT; PX.sfx.seq([1568, 2093, 2637], 0.06, 'triangle', 0.08); }
+        else { bird = nowT; PX.sfx.tone(2400, 0.06, 'sine', 0.06, 0, 1.3); PX.sfx.tone(2700, 0.06, 'sine', 0.05, 0.1, 1.25); }
+      },
+    },
+    {
+      x: 0, y: 0, w: W, h: 13,
+      tip: () => `<div class="tt-title">Les llumetes</div><div class="tt-line">Ara: ${LIGHT_MODES[room.lights % LIGHT_MODES.length]} · fes clic per canviar</div>`,
+      act: () => { room.lights = (room.lights + 1) % LIGHT_MODES.length; saveRoom(); PX.sfx.tone(880 + room.lights * 110, 0.05, 'square', 0.1); },
+    },
+    {
+      x: 288, y: 56, w: 28, h: 46,
+      tip: () => '<div class="tt-title">La planta</div><div class="tt-line">Fes-la florir</div>',
+      act: () => { bloomUntil = nowT + 6; burst(304, 66, 10, ['#ff77a8', '#ffcd75', '#a7f070'], false); PX.sfx.seq([784, 988, 1175], 0.05, 'triangle', 0.1); },
+    },
+    {
+      x: 277, y: 36, w: 13, h: 13,
+      tip: () => '<div class="tt-title">Una gemma</div><div class="tt-line">Brilla molt…</div>',
+      act: () => { burst(283, 42, 12, ['#ffffff', '#ff77a8', '#ffd1e6'], false); PX.sfx.seq([1319, 1760], 0.05, 'triangle', 0.08); },
+    },
+  ];
+
+  function regionAt(e) {
+    const r = cvs.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
+    return REGIONS.find((g) => x >= g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h) || null;
+  }
+  let hoverRegion = null;
+  cvs.addEventListener('mousemove', (e) => {
+    const g = regionAt(e);
+    if (g === hoverRegion) return;
+    hoverRegion = g;
+    cvs.style.cursor = g ? 'pointer' : 'default';
+    if (g) UI.showTip(g.tip); else UI.hideTip();
+  });
+  cvs.addEventListener('mouseleave', () => { hoverRegion = null; UI.hideTip(); });
+  cvs.addEventListener('click', (e) => {
+    const g = regionAt(e);
+    if (!g) return;
+    PX.sfx.init();
+    g.act();
+    UI.refreshTip();
+  });
+
   /* ---------- Bucle ---------- */
+  let lastMs = performance.now();
   function loop(ms) {
     const t = ms / 1000;
+    const dt = Math.min(0.1, (ms - lastMs) / 1000);
+    lastMs = ms;
+    nowT = t;
+    if (t > nextNap) {
+      const cat = PX.pick(CATS);
+      if (cat.awake < t) cat.awake = t + 2.5;
+      nextNap = t + 25 + Math.random() * 25;
+    }
     draw(t);
+    drawSparks(dt);
     for (const th of thumbs) th.draw(th.g, t);
     requestAnimationFrame(loop);
   }
@@ -592,6 +861,7 @@
     let seen = false;
     try { seen = sessionStorage.getItem('cr_letter_seen') === '1'; } catch (e) { seen = false; }
     if (!seen) open();
+    return { open };
   }
 
   $('#favicon').href = SPR.url('heart', 3);
@@ -599,6 +869,6 @@
   $('#btn-sync').addEventListener('click', () => { PX.sfx.tone(880, 0.05, 'square', 0.08); Sync.open(); });
   Sync.checkLink();
   window.addEventListener('hashchange', Sync.checkLink);
-  setupLetter();
+  letterApi = setupLetter();
   requestAnimationFrame(loop);
 })();
