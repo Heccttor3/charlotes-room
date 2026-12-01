@@ -657,6 +657,7 @@
   let letterApi = null;
 
   function bubble(x, y, text) {
+    if (!fx) return;
     const b = document.createElement('div');
     b.className = 'room-bubble';
     b.textContent = text;
