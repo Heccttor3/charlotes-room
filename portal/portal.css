@@ -79,6 +79,21 @@ body { overflow-y: auto; }
 .foot-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .foot-btns img { width: 16px; height: 12px; }
 
+/* ---------- Sincronització ---------- */
+.sync h3 { font-family: var(--px); font-size: 9px; color: var(--pink); margin: 18px 0 10px; line-height: 1.5; }
+.sync textarea {
+  display: block; width: 100%; height: 84px; margin: 10px 0;
+  padding: 8px;
+  font-family: monospace; font-size: 12px; word-break: break-all;
+  color: var(--text); background: var(--dark);
+  border: none; box-shadow: inset 0 0 0 2px var(--panel3);
+  resize: none; user-select: text; -webkit-user-select: text;
+}
+.sync-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sync-msg { color: var(--bad); margin-top: 10px; min-height: 1em; }
+.sync-sum { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 10px 12px; margin-bottom: 10px; background: var(--panel2); font-size: 20px; }
+.sync-sum span:nth-child(even) { color: var(--gold); text-align: right; }
+
 /* ---------- Carta de benvinguda ---------- */
 :root {
   --paper: #fff3e6;

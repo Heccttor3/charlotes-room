@@ -596,6 +596,9 @@
 
   $('#favicon').href = SPR.url('heart', 3);
   renderCards();
+  $('#btn-sync').addEventListener('click', () => { PX.sfx.tone(880, 0.05, 'square', 0.08); Sync.open(); });
+  Sync.checkLink();
+  window.addEventListener('hashchange', Sync.checkLink);
   setupLetter();
   requestAnimationFrame(loop);
 })();

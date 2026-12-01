@@ -25,6 +25,15 @@ y abrir http://localhost:8765
 | `games/gemas` | **Cofre de Gemmes** | Puzzle de juntar 3 con gemas especiales (rayo, bomba, arco iris), objetivos y 3 estrellas por nivel. |
 | `games/oleadas` | **Nit de Plagues** | Roguelite de oleadas: WASD para moverse, armas automáticas, mejoras al subir de nivel, jefes y 10 minutos hasta el amanecer. Mejoras permanentes con pétalos. |
 
+## Carta de bienvenida y sincronización
+
+- Al entrar en la portada aparece un sobre con una carta para My Darliing (una vez por visita).
+  Se puede releer con el botón **LA TEVA CARTA** del pie de página. El texto está en `index.html`.
+- El botón **SINCRONITZA** crea un código comprimido (y un enlace `#sync=...`) con todas las partidas.
+  Al abrir el enlace o pegar el código en otro navegador, pregunta y las carga. No usa ningún servidor:
+  el código es una foto de las partidas en ese momento, así que hay que generarlo de nuevo cada vez
+  que se quiera pasar el progreso de un aparato a otro. Lógica en `portal/sync.js`.
+
 ## Estructura
 
 ```
