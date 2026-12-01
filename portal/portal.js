@@ -157,6 +157,20 @@
       '.shhhhs.',
       '..hhhh..',
     ],
+    envelope: [
+      'kkkkkkkkkkkkkkkk',
+      'kwwwwwwwwwwwwwwk',
+      'kgwwwwwwwwwwwwgk',
+      'kwgwwwwwwwwwwgwk',
+      'kwwgwwwwwwwwgwwk',
+      'kwwwgwwRRwwgwwwk',
+      'kwwwwgRRRRgwwwwk',
+      'kwwwwwgRRgwwwwwk',
+      'kwwwwwwggwwwwwwk',
+      'kwwwwwwwwwwwwwwk',
+      'kwwwwwwwwwwwwwwk',
+      'kkkkkkkkkkkkkkkk',
+    ],
   });
 
   /* ---------- Jocs ---------- */
@@ -503,7 +517,85 @@
   $('#btn-sound').addEventListener('click', () => { PX.sfx.setEnabled(!PX.sfx.isEnabled()); applySound(); });
   applySound();
 
+  /* ---------- Carta de benvinguda ---------- */
+  function setupLetter() {
+    const back = $('#letter');
+    const env = $('#envelope');
+    const card = $('#letter-card');
+    const hearts = $('#hearts');
+    const paper = { w: '#fff3e6', g: '#ffb3d1' };
+    const HEART = SPR.url('heart', 4);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rain = 0;
+
+    $('#envelope-img').src = SPR.url('envelope', 12, paper);
+    $('#letter-heart').src = SPR.url('heart', 8);
+    $('#btn-letter-img').src = SPR.url('envelope', 1, paper);
+
+    // cada lletra de «t'estimooo mooogoolloon» fa onades
+    const love = $('#letter-love');
+    love.innerHTML = [...love.textContent].map((ch, i) =>
+      ch === ' ' ? ' ' : `<span style="animation-delay:${(i * 0.07).toFixed(2)}s">${ch}</span>`).join('') +
+      ` <span style="animation-delay:1.7s">&#9829;</span>`;
+
+    function heart(burst) {
+      if (reduced) return;
+      const h = document.createElement('img');
+      h.src = HEART;
+      h.alt = '';
+      h.className = 'float-heart';
+      h.style.left = (burst ? 30 + Math.random() * 40 : Math.random() * 100) + '%';
+      h.style.setProperty('--dx', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
+      h.style.setProperty('--s', (0.6 + Math.random() * 0.9).toFixed(2));
+      h.style.animationDuration = (burst ? 2.2 + Math.random() * 1.5 : 5 + Math.random() * 4) + 's';
+      hearts.appendChild(h);
+      h.addEventListener('animationend', () => h.remove());
+    }
+
+    function open() {
+      card.classList.add('hidden');
+      env.classList.remove('hidden', 'opening');
+      back.classList.remove('hidden');
+      clearInterval(rain);
+      rain = setInterval(() => heart(false), 700);
+      env.focus();
+    }
+    function read() {
+      env.classList.add('opening');
+      PX.sfx.init();
+      PX.sfx.seq([659, 784, 880, 1047, 880, 1047, 1319], 0.12, 'triangle', 0.16, 0.35);
+      for (let k = 0; k < 26; k++) setTimeout(() => heart(true), k * 45);
+      setTimeout(() => {
+        env.classList.add('hidden');
+        card.classList.remove('hidden');
+        $('#letter-close').focus();
+      }, 380);
+      clearInterval(rain);
+      rain = setInterval(() => heart(false), 450);
+    }
+    function close() {
+      back.classList.add('hidden');
+      clearInterval(rain);
+      hearts.innerHTML = '';
+      try { sessionStorage.setItem('cr_letter_seen', '1'); } catch (e) { /* sense emmagatzematge */ }
+      PX.sfx.tone(1047, 0.08, 'triangle', 0.12);
+    }
+
+    env.addEventListener('click', read);
+    $('#letter-close').addEventListener('click', close);
+    $('#btn-letter').addEventListener('click', open);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !back.classList.contains('hidden') && !card.classList.contains('hidden')) close();
+    });
+
+    // Surt un cop per visita: no torna a sortir quan tornes d'un joc
+    let seen = false;
+    try { seen = sessionStorage.getItem('cr_letter_seen') === '1'; } catch (e) { seen = false; }
+    if (!seen) open();
+  }
+
   $('#favicon').href = SPR.url('heart', 3);
   renderCards();
+  setupLetter();
   requestAnimationFrame(loop);
 })();

@@ -27,8 +27,28 @@
 
     <footer class="room-foot">
       <span>Fet amb <span class="heart">&#9829;</span> per a My Darliing</span>
-      <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+      <div class="foot-btns">
+        <button id="btn-letter" class="px-btn small pink"><img id="btn-letter-img" alt="">LA TEVA CARTA</button>
+        <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+      </div>
     </footer>
+  </div>
+
+  <!-- Carta de benvinguda -->
+  <div id="letter" class="letter-back hidden" role="dialog" aria-modal="true" aria-label="Una carta per a tu">
+    <div id="hearts" class="hearts"></div>
+    <button id="envelope" class="envelope">
+      <img id="envelope-img" alt="">
+      <span class="env-title">Tens una carta!</span>
+      <span class="env-hint">Fes-hi clic per obrir-la</span>
+    </button>
+    <div id="letter-card" class="letter-card hidden">
+      <img id="letter-heart" class="letter-heart" alt="">
+      <h2 class="letter-hello">Hello My Darliing</h2>
+      <p class="letter-body">Espero que disfrutis aquesta petita web amb diferents minijocs perque no t'aburreixis</p>
+      <p id="letter-love" class="letter-love">t'estimooo mooogoolloon</p>
+      <button id="letter-close" class="px-btn pink">SOM-HI! &#9829;</button>
+    </div>
   </div>
 
   <div id="tooltip"></div>
