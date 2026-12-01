@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cofre de Gemmes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/pixel.css">
+  <link rel="stylesheet" href="gemas.css">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="title">
+        <a class="px-btn small home-btn" href="../../index.html">&lt; Charlote's Room</a>
+        <img id="logo" alt="">
+        <h1>Cofre de Gemmes</h1>
+      </div>
+      <div class="actions">
+        <span id="total-stars" class="total-stars"></span>
+        <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+      </div>
+    </header>
+
+    <main id="screens">
+      <section id="map" class="screen">
+        <h2>Tria un nivell</h2>
+        <p class="muted">Ajunta 3 o més gemmes iguals intercanviant-ne dues de veïnes. Completa l'objectiu abans de quedar-te sense moviments.</p>
+        <div id="levels"></div>
+      </section>
+
+      <section id="play" class="screen hidden">
+        <div id="board-holder">
+          <div id="board-wrap" class="px-box">
+            <canvas id="board" width="176" height="176"></canvas>
+            <div id="fx"></div>
+          </div>
+        </div>
+        <aside id="panel" class="px-box">
+          <div class="lvl-title">NIVELL <span id="lvl-n">1</span></div>
+          <div class="moves"><span id="moves">20</span><small>moviments</small></div>
+          <div class="block">
+            <div class="label">Objectiu</div>
+            <div id="goal"></div>
+          </div>
+          <div class="block">
+            <div class="label">Punts</div>
+            <div id="score" class="score">0</div>
+            <div class="starbar"><div id="starfill"></div><span class="mark" id="m2"></span><span class="mark" id="m3"></span></div>
+            <div id="star-row" class="star-row"></div>
+          </div>
+          <div class="block help">
+            <div class="label">Gemmes especials</div>
+            <div class="sp"><img id="ic-line" alt=""><span><b>4 en línia</b>: gemma llamp, neteja una fila o una columna.</span></div>
+            <div class="sp"><img id="ic-bomb" alt=""><span><b>En L o en T</b>: gemma bomba, explota al voltant.</span></div>
+            <div class="sp"><img id="ic-rain" alt=""><span><b>5 en línia</b>: gemma arc de Sant Martí. Canvia-la per qualsevol gemma i desapareixen totes les d'aquell color.</span></div>
+          </div>
+          <div class="btns">
+            <button id="btn-map" class="px-btn small">NIVELLS</button>
+            <button id="btn-retry" class="px-btn small pink">REINICIA</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div id="tooltip"></div>
+  <div id="toasts"></div>
+  <div id="modal-back"><div id="modal" class="px-box"></div></div>
+
+  <script src="../../shared/pixel.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="gemas.js"></script>
+</body>
+</html>

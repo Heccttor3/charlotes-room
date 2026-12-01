@@ -1,0 +1,46 @@
+# Charlote's Room
+
+Web de minijuegos en pixel art, en catalán, hecha como regalo para Carlota
+(en la web se la llama siempre por sus apodos: **My Darliing**, **Charlote** y **Mi niñaa**).
+
+## Cómo abrirla
+
+Abre `index.html` con doble clic. Cada juego guarda su partida solo en el navegador.
+
+Para que la portada muestre el progreso de todos los juegos en cualquier navegador,
+lo mejor es servirla desde un servidor (o subirla a un hosting estático):
+
+```
+python -m http.server 8765
+```
+
+y abrir http://localhost:8765
+
+## Juegos
+
+| Carpeta | Nombre en la web | Tipo |
+|---|---|---|
+| `games/jardin` | **El jardí de Charlote** | Gestión relajante con 24 plantas reales (19 flores + 5 de huerto). Riego, crecimiento aunque el juego esté cerrado, tiempo meteorológico, día y noche según la hora real, caracoles, pedidos de vecinos, tienda, objetos (aspersor, rusc, compostador, espantaocells) y herbario con datos reales de cada planta. |
+| `games/profundis` | **Profundis** | Incremental / idle de minería: picar, contratar, vetas doradas, estratos, renacer y reliquias. |
+| `games/gemas` | **Cofre de Gemmes** | Puzzle de juntar 3 con gemas especiales (rayo, bomba, arco iris), objetivos y 3 estrellas por nivel. |
+| `games/oleadas` | **Nit de Plagues** | Roguelite de oleadas: WASD para moverse, armas automáticas, mejoras al subir de nivel, jefes y 10 minutos hasta el amanecer. Mejoras permanentes con pétalos. |
+
+## Estructura
+
+```
+index.html            portada (habitación animada + fichas de juegos)
+portal/               estilos y lógica de la portada
+shared/pixel.css      estilos pixel comunes (cajas, botones, avisos, ventanas)
+shared/pixel.js       sprites como texto, formato de números, guardado y sonido chiptune
+shared/ui.js          tooltip, avisos y ventanas modales
+games/<juego>/        cada juego con su HTML, CSS y JS
+```
+
+## Personalizar
+
+- **Plantas del jardín**: `games/jardin/js/plants.js` (nombre, nivel, precios, tiempos, agua, dato curioso y sprite).
+- **Apodos**: los mensajes con apodos están en `games/jardin/js/game.js` (constante `NICKS`),
+  `games/gemas/gemas.js` (mensaje al ganar), `games/profundis/js/game.js` (bienvenida) e `index.html`.
+- **Dificultad**: `games/profundis/js/data.js`, `levelCfg` en `games/gemas/gemas.js` y las tablas
+  `WEAPONS` / `ENEMY` en `games/oleadas/oleadas.js`.
+- Los sprites se dibujan como filas de texto: cada letra es un color de la paleta `PAL` de `shared/pixel.js`.

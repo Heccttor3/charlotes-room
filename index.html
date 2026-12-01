@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charlote's Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/pixel.css">
+  <link rel="stylesheet" href="portal/portal.css">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div id="room">
+    <header class="room-head">
+      <h1>Charlote's Room</h1>
+      <p class="room-sub">petits jocs fets amb molt d'amor per a Mi niñaa</p>
+    </header>
+
+    <div class="scene-frame px-box">
+      <canvas id="room-scene" width="320" height="120"></canvas>
+    </div>
+
+    <h2 class="games-title">Tria un joc</h2>
+    <main id="games"></main>
+
+    <footer class="room-foot">
+      <span>Fet amb <span class="heart">&#9829;</span> per a My Darliing</span>
+      <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+    </footer>
+  </div>
+
+  <div id="tooltip"></div>
+  <div id="toasts"></div>
+  <div id="modal-back"><div id="modal" class="px-box"></div></div>
+
+  <script src="shared/pixel.js"></script>
+  <script src="shared/ui.js"></script>
+  <script src="portal/portal.js"></script>
+</body>
+</html>

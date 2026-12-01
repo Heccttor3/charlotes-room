@@ -1,0 +1,86 @@
+/* =========================================================
+   CHARLOTE'S ROOM · portada
+   ========================================================= */
+body { overflow-y: auto; }
+
+#room {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+}
+
+.room-head { text-align: center; margin-bottom: 22px; }
+.room-head h1 {
+  margin: 0;
+  font-family: var(--px);
+  font-size: 34px;
+  color: #ffd1e6;
+  text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 #000;
+  letter-spacing: 2px;
+}
+.room-sub { margin: 14px 0 0; font-size: 24px; color: var(--muted); }
+
+.scene-frame { margin: 4px 4px 30px; background: #000; }
+#room-scene { display: block; width: 100%; height: auto; aspect-ratio: 320 / 120; }
+
+.games-title { text-align: center; font-size: 13px; margin-bottom: 22px; }
+
+#games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 18px;
+  padding: 16px;
+  margin: 4px;
+  position: relative;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform .12s;
+}
+.card:hover { transform: translateY(-4px); }
+.card:hover .thumb { filter: brightness(1.12); }
+.thumb { width: 200px; height: 150px; display: block; background: #000; box-shadow: 0 0 0 3px var(--dark); }
+.card-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card h3 {
+  margin: 0;
+  font-family: var(--px);
+  font-size: 13px;
+  line-height: 1.5;
+  text-shadow: 2px 2px 0 #000;
+}
+.card .genre { font-size: 17px; color: var(--muted); }
+.card .desc { font-size: 20px; flex: 1; }
+.card .progress { font-size: 18px; color: var(--gold); }
+.card .play { align-self: flex-start; }
+.card .ribbon {
+  position: absolute; top: -10px; right: 12px;
+  font-family: var(--px); font-size: 8px;
+  padding: 6px 8px;
+  background: var(--pink); color: #fff;
+  box-shadow: 0 0 0 3px var(--dark);
+  animation: bob 1.4s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateY(-3px); } }
+
+.room-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 36px; padding-top: 18px;
+  border-top: 4px dashed var(--panel2);
+  font-size: 22px; color: var(--muted);
+}
+.heart { color: var(--pink); display: inline-block; animation: beat 1.2s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.35); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
+
+@media (max-width: 960px) {
+  #games { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .card { grid-template-columns: 1fr; }
+  .thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .room-head h1 { font-size: 20px; }
+}

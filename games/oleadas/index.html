@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nit de Plagues</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/pixel.css">
+  <link rel="stylesheet" href="oleadas.css">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="title">
+        <a class="px-btn small home-btn" href="../../index.html">&lt; Charlote's Room</a>
+        <img id="logo" alt="">
+        <h1>Nit de Plagues</h1>
+      </div>
+      <div class="actions">
+        <span id="petals" class="petals"></span>
+        <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+      </div>
+    </header>
+
+    <main id="stage-holder">
+      <div id="stage" class="px-box">
+        <canvas id="game" width="320" height="180"></canvas>
+
+        <div id="hud" class="hidden">
+          <div class="hud-top">
+            <div class="hp"><div id="hpfill"></div><span id="hptext"></span></div>
+            <div id="timer">10:00</div>
+            <div id="kills"></div>
+          </div>
+          <div class="xp"><div id="xpfill"></div><span id="lvltext">Nv 1</span></div>
+          <div id="boss" class="boss hidden"><span id="bossname"></span><div><div id="bossfill"></div></div></div>
+          <div id="slots"></div>
+        </div>
+
+        <div id="title" class="overlay">
+          <div class="panel px-box">
+            <h2 class="big">Nit de Plagues</h2>
+            <p>Cada nit, els bitxos assalten el jardí. Agafa les teves eines i <b>aguanta fins a l'alba</b> (10 minuts).</p>
+            <ul>
+              <li><b>WASD</b> o <b>fletxes</b>: moure't. Les eines ataquen soles.</li>
+              <li>Recull les <b>llavors brillants</b> per pujar de nivell i triar millores.</li>
+              <li><b>Esc</b> o <b>P</b>: pausa.</li>
+            </ul>
+            <div id="records" class="muted"></div>
+            <div class="row">
+              <button id="btn-play" class="px-btn pink">JUGA</button>
+              <button id="btn-meta" class="px-btn">MILLORES</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="meta" class="overlay hidden">
+          <div class="panel px-box">
+            <h2 class="big">Millores permanents</h2>
+            <p class="muted">Es compren amb pètals, que guanyes a cada partida. Duren per sempre.</p>
+            <div id="meta-list"></div>
+            <div class="row"><button id="btn-meta-back" class="px-btn">TORNA</button></div>
+          </div>
+        </div>
+
+        <div id="levelup" class="overlay hidden">
+          <div class="panel wide px-box">
+            <h2 class="big">Puges de nivell!</h2>
+            <p class="muted">Tria una millora (també amb les tecles 1, 2 i 3).</p>
+            <div id="cards"></div>
+            <div class="row"><button id="btn-reroll" class="px-btn small"></button></div>
+          </div>
+        </div>
+
+        <div id="pause" class="overlay hidden">
+          <div class="panel px-box">
+            <h2 class="big">Pausa</h2>
+            <div id="pause-info" class="muted"></div>
+            <div class="row">
+              <button id="btn-resume" class="px-btn pink">CONTINUA</button>
+              <button id="btn-quit" class="px-btn danger">ABANDONA</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="end" class="overlay hidden">
+          <div class="panel px-box">
+            <h2 class="big" id="end-title"></h2>
+            <div id="end-body"></div>
+            <div class="row">
+              <button id="btn-again" class="px-btn pink">UN ALTRE COP</button>
+              <button id="btn-end-menu" class="px-btn">MENÚ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="tooltip"></div>
+  <div id="toasts"></div>
+  <div id="modal-back"><div id="modal" class="px-box"></div></div>
+
+  <script src="../../shared/pixel.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="oleadas.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El jardí de Charlote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/pixel.css">
+  <link rel="stylesheet" href="jardin.css">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="title">
+        <a class="px-btn small home-btn" href="../../index.html">&lt; Charlote's Room</a>
+        <img id="logo" alt="">
+        <h1>El jardí de Charlote</h1>
+      </div>
+      <div class="hud">
+        <div class="hud-item"><img id="hud-coin" alt=""><span id="coins" class="coins">0</span></div>
+        <div class="hud-item hud-level">
+          <span class="lvl">Nivell <b id="level">1</b></span>
+          <div class="xpbar"><div id="xpfill"></div></div>
+          <span id="xptext" class="muted"></span>
+        </div>
+        <div class="hud-item"><img id="weather-icon" alt=""><span id="weather-name"></span></div>
+        <div class="hud-item clock" id="clock">--:--</div>
+      </div>
+      <div class="actions">
+        <button id="btn-help" class="px-btn small">?</button>
+        <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+      </div>
+    </header>
+
+    <main id="layout">
+      <section id="left">
+        <div id="scene-holder">
+          <div id="scene-wrap" class="px-box">
+            <canvas id="scene" width="256" height="176"></canvas>
+            <div id="fx-layer"></div>
+          </div>
+        </div>
+        <div id="toolbar" class="px-box"></div>
+      </section>
+
+      <section id="right" class="px-box">
+        <nav id="tabs">
+          <button class="tab active" data-tab="seeds">Llavors</button>
+          <button class="tab" data-tab="market">Mercat<span class="badge" id="badge-market"></span></button>
+          <button class="tab" data-tab="shop">Botiga</button>
+          <button class="tab" data-tab="herb">Herbari</button>
+        </nav>
+        <div class="tab-panel scroll active" id="tab-seeds"></div>
+        <div class="tab-panel scroll" id="tab-market"></div>
+        <div class="tab-panel scroll" id="tab-shop"></div>
+        <div class="tab-panel scroll" id="tab-herb"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="tooltip"></div>
+  <div id="toasts"></div>
+  <div id="modal-back"><div id="modal" class="px-box"></div></div>
+
+  <script src="../../shared/pixel.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="js/plants.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

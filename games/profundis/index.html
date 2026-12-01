@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profundis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="logo">
+        <a class="px-btn small home-btn" href="../../index.html">&lt; Charlote's Room</a>
+        <img id="logo-icon" alt="">
+        <h1>PROFUNDIS</h1>
+        <span class="tagline">la mina sense fons</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound" class="px-btn small">SO: SÍ</button>
+      </div>
+    </header>
+
+    <main id="layout">
+      <section id="left">
+        <div id="hud" class="px-box">
+          <div class="hud-gold"><img id="hud-coin" alt=""><span id="gold">0</span></div>
+          <div class="hud-sub">
+            <span><b id="gps">0</b> or/s</span>
+            <span class="sep">·</span>
+            <span><b id="click-power">1</b> per cop</span>
+          </div>
+          <div id="buffs"></div>
+        </div>
+
+        <div id="scene-holder">
+          <div id="scene-wrap" class="px-box">
+            <canvas id="scene" width="320" height="200"></canvas>
+            <div id="fx-layer"></div>
+            <div id="depth-box">
+              <div id="stratum-name">Terra fèrtil</div>
+              <div id="depth-val">0 m</div>
+              <div class="bar"><div id="depth-bar"></div></div>
+              <div id="next-stratum"></div>
+            </div>
+          </div>
+        </div>
+
+        <p id="hint">Fes clic a la roca per picar or</p>
+      </section>
+
+      <section id="right" class="px-box">
+        <nav id="tabs">
+          <button class="tab active" data-tab="shop">Botiga</button>
+          <button class="tab" data-tab="prestige">Renéixer<span class="badge" id="badge-prestige"></span></button>
+          <button class="tab" data-tab="ach">Assoliments<span class="badge" id="badge-ach"></span></button>
+          <button class="tab" data-tab="opts">Opcions</button>
+        </nav>
+
+        <div class="tab-panel active" id="tab-shop">
+          <h2>Millores</h2>
+          <div id="upgrades"></div>
+          <div class="gens-head">
+            <h2>Treballadors</h2>
+            <div id="buy-amount"></div>
+          </div>
+          <div id="gens"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-prestige"></div>
+
+        <div class="tab-panel" id="tab-ach">
+          <h2>Estadístiques</h2>
+          <div id="stats" class="stats"></div>
+          <h2>Assoliments <span id="ach-count" class="muted"></span></h2>
+          <p class="muted small">Cada assoliment dona +1% de producció per sempre.</p>
+          <div id="ach-grid"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-opts">
+          <h2>Opcions</h2>
+          <div class="opt-list">
+            <div class="opt-row"><span>So</span><button class="px-btn" id="opt-sound"></button></div>
+            <div class="opt-row"><span>Partícules</span><button class="px-btn" id="opt-parts"></button></div>
+            <div class="opt-row"><span>Números flotants</span><button class="px-btn" id="opt-floats"></button></div>
+          </div>
+
+          <h2>Partida</h2>
+          <p class="muted">Es desa sola cada 15 segons en aquest navegador.</p>
+          <div class="opt-btns">
+            <button class="px-btn" id="opt-save">Desa</button>
+            <button class="px-btn" id="opt-export">Exporta</button>
+            <button class="px-btn" id="opt-import">Importa</button>
+          </div>
+          <div class="opt-btns">
+            <button class="px-btn danger" id="opt-reset">Esborra la partida</button>
+          </div>
+
+          <h2>Com es juga</h2>
+          <ul class="howto">
+            <li><b>Pica la roca</b> amb clics per aconseguir or. Si la trenques, guanyes un extra.</li>
+            <li><b>Contracta treballadors</b>: produeixen or sols, fins i tot amb el joc tancat.</li>
+            <li>Atrapa les <b>vetes daurades</b> que apareixen brillant: donen premis enormes.</li>
+            <li>Com més or treus, <b>més avall arribes</b>. Cada estrat nou dona +10% de producció.</li>
+            <li>Quan hagis avançat prou, <b>reneix</b>: comences de zero però amb gemmes que et fan molt més forta.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="tooltip"></div>
+  <div id="toasts"></div>
+  <div id="modal-back"><div id="modal" class="px-box"></div></div>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
